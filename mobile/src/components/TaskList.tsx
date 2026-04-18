@@ -7,13 +7,13 @@ type TaskListProps = {
 
 export function TaskList({ tasks }: TaskListProps) {
     if (tasks.length === 0) {
-        return <Text style={styles.emptyText}>No tasks found.</Text>
+        return <Text style={styles.emptyText}>No actionable tasks found.</Text>
     }
 
     return (
         <View style={styles.container}>
             {tasks.map((task, index) => (
-                <View key={`$task.task-${index}`} style={styles.taskCard}>
+                <View key={`${task.task}-${index}`} style={styles.taskCard}>
                     <Text style={styles.taskText}>{task.task}</Text>
                     {task.time ? <Text style={styles.timeText}>{task.time}</Text> : null }
                 </View>

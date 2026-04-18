@@ -1,6 +1,6 @@
 import { ProcessAudioResponse } from "../types/task";
 
-const API_BASE_URL = "http://192.168.1.179:3001"; // http://localhost:3001
+const API_BASE_URL = "http://localhost:3001"; // Update to your devices IP
 
 function getFileName(uri: string) {
     const parts = uri.split("/");
@@ -25,16 +25,16 @@ export async function processAudio(audioUri: string): Promise<ProcessAudioRespon
         body: formData,
     });
 
-    console.log("Recieved response status:", response.status);
+    console.log("Received response status:", response.status);
 
     if (!response.ok) {
         const errorText = await response.text();
-        console.log("Recieved error body:", errorText);
+        console.log("Received error body:", errorText);
         throw new Error(`Request failed with status ${response.status}`);
     }
 
     const data = await response.json();
-    console.log("Recieved response body:", data);
+    console.log("Received response body:", data);
 
     return data;
 }

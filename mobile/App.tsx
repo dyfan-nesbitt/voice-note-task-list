@@ -32,6 +32,8 @@ export default function App() {
   const handleStartRecording = async () => {
     try {
       setError("");
+      setTranscript("");
+      setTasks([]);
 
       const permission = await requestRecordingPermissionsAsync();
 
@@ -86,9 +88,10 @@ export default function App() {
 
       setIsProcessing(true);
       setError("");
+      setTranscript("");
+      setTasks([]);
 
       const result = await processAudio(recordingUri);
-      console.log("processAudio resolved:", result);
 
       setTranscript(result.transcript);
       setTasks(result.tasks);
@@ -98,7 +101,6 @@ export default function App() {
       setTranscript("");
       setTasks([]);
     } finally {
-      console.log("Leaving loading state");
       setIsProcessing(false);
     }
   };
