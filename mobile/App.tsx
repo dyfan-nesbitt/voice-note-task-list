@@ -87,7 +87,7 @@ export default function App() {
       setIsProcessing(true);
       setError("");
 
-      const result = await processAudio();
+      const result = await processAudio(recordingUri);
       console.log("processAudio resolved:", result);
 
       setTranscript(result.transcript);
@@ -147,7 +147,7 @@ export default function App() {
               (isProcessing || !recordingUri) && styles.buttonDisabled
             ]}
             onPress={handleProcessAudio}
-            disabled={isProcessing}
+            disabled={isProcessing || !recordingUri}
           >
             <Text style={styles.buttonText}>
               {isProcessing ? "Processing..." : "Process recording"}
