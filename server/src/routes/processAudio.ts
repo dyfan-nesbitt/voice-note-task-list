@@ -3,6 +3,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs/promises";
 import { transcribeAudio } from "../services/transcribeAudio";
+import { extractTasks } from "../services/extractTasks";
 
 const router = Router();
 
@@ -29,12 +30,11 @@ router.post("/", upload.single("audio"), async (req, res) => {
 
   try {
     const transcript = await transcribeAudio(req.file.path);
+    const tasks = await extractTasks(transcript);
 
     return res.json({
       transcript,
-      tasks: [
-        { task: "Mock task until extraction step" },
-      ],
+      tasks,
     }); 
   } catch (error) {
     console.error("Transcription failed:", error);
