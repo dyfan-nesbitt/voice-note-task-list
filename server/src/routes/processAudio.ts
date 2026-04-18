@@ -1,10 +1,23 @@
 import { Router } from "express";
 import multer from "multer";
+import path from "path";
+import fs from "fs/promises";
+import { transcribeAudio } from "../services/transcribeAudio";
 
 const router = Router();
-const upload = multer({ dest: "uploads/" });
 
-router.post("/", upload.single("audio"), (req, res) => {
+const storage = multer.diskStorage({
+  destination: "uploads/",
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname) || ".m4a";
+    const baseName = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+    cb(null, `${baseName}${ext}`);
+  },
+});
+
+const upload = multer({ storage });
+
+router.post("/", upload.single("audio"), async (req, res) => {
   console.log("POST /api/process-audio hit");
   console.log("Uploaded file:", req.file);
 
@@ -14,14 +27,28 @@ router.post("/", upload.single("audio"), (req, res) => {
     });
   }
 
-  return res.json({
-    transcript: "Mock transcript",
-    tasks: [
-        { task: "Book doctors appointment" },
-        { task: "Clean the bathroom", time: "today" },
-        { task: "Send email" },
-    ]
-  });
+  try {
+    const transcript = await transcribeAudio(req.file.path);
+
+    return res.json({
+      transcript,
+      tasks: [
+        { task: "Mock task until extraction step" },
+      ],
+    }); 
+  } catch (error) {
+    console.error("Transcription failed:", error);
+
+    return res.status(500).json({
+      error: "Failed to transcribe audio.",
+    });
+  } finally {
+    try {
+      await fs.unlink(req.file.path);
+    } catch (cleanupError) {
+      console.error("Failed to delete uploaded file:", cleanupError);
+    }
+  }
 });
 
 export default router;

@@ -6,6 +6,7 @@ dist/
 build/
 
 # Env
+server/.env
 .env
 .env.local
 
