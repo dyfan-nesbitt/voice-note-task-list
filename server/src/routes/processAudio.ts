@@ -30,6 +30,14 @@ router.post("/", upload.single("audio"), async (req, res) => {
 
   try {
     const transcript = await transcribeAudio(req.file.path);
+
+    if (!transcript.trim()) {
+      return res.json({
+        transcript,
+        tasks: [],
+      });
+    }
+
     const tasks = await extractTasks(transcript);
 
     return res.json({
@@ -37,10 +45,10 @@ router.post("/", upload.single("audio"), async (req, res) => {
       tasks,
     }); 
   } catch (error) {
-    console.error("Transcription failed:", error);
+    console.error("Audio processing failed:", error);
 
     return res.status(500).json({
-      error: "Failed to transcribe audio.",
+      error: "Failed to process audio.",
     });
   } finally {
     try {

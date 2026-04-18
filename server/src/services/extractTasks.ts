@@ -38,5 +38,10 @@ export async function extractTasks(transcript: string): Promise<TaskItem[]> {
 
     const content = response.choices[0]?.message?.content ?? "[]";
 
-    return JSON.parse(content);
+    try {
+        return JSON.parse(content);
+    } catch (error) {
+        console.error("Failed to parse extracted tasks:", content);
+        throw new Error("Invalid task extraction response");
+    }
 }
