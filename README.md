@@ -28,14 +28,14 @@ A React Native and Express app that records a voice note, transcribes it using O
 
 #### Mobile 
 
-```
+```bash
 cd mobile 
 npm install
 ```
 
 #### Server
 
-```
+```bash
 cd server
 npm install
 ```
@@ -44,13 +44,13 @@ npm install
 
 Create a .env file in server/:
 
-```
+```env
 OPENAI_API_KEY=openai_api_key
 ```
 
 ### Start the backend
 
-```
+```bash
 cd server
 npm run dev
 ```
@@ -58,7 +58,7 @@ The backend runs on port 3001
 
 ### Start the mobile app
 
-```
+```bash
 cd mobile
 npx expo start --tunnel
 ```
@@ -68,8 +68,8 @@ Open the app using Expo Go, an emulator, or the browser.
 
 If running on a physical device, the mobile app may need to point to your computer's local network IP instead of localhost.
 
-e.g in mobile/src/services/api.ts on line 3:
-```
+For physical device testing, update `mobile/src/services/api.ts`:
+```ts
 const API_BASE_URL = "http://192.168.x.x:3001";
 ```
 
