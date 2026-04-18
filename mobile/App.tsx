@@ -8,6 +8,13 @@ import {
   ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+  useAudioRecorder,
+  useAudioRecorderState,
+  RecordingPresets,
+} from "expo-audio";
 import { processAudio } from "./src/services/api";
 import { TaskItem } from "./src/types/task";
 import { TaskList } from "./src/components/TaskList";
@@ -17,9 +24,66 @@ export default function App() {
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
+  const [recordingUri, setRecordingUri] = useState<string | null>(null);
+
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recorderState = useAudioRecorderState(recorder);
+
+  const handleStartRecording = async () => {
+    try {
+      setError("");
+
+      const permission = await requestRecordingPermissionsAsync();
+
+      if(!permission.granted) {
+        setError("Microphone permission is required to record audio.");
+        return;
+      }
+
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
+      });
+
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+      setRecordingUri(null);
+    } catch (err) {
+      console.error("start recording failed:", err);
+      setError("Could not start recording.");
+    }
+  };
+
+  const handleStopRecording = async () => {
+    try {
+      await recorder.stop();
+
+      const uri = recorder.uri ?? null;
+
+      if(!uri) {
+        setError("Recording finished, but no audio file was created.");
+        return;
+      }
+
+      setRecordingUri(uri);
+
+      await setAudioModeAsync({
+        allowsRecording: false,
+        playsInSilentMode: true,
+      });
+    } catch (err) {
+      console.error("stop recording failed:", err);
+      setError("Could not stop recording.");
+    }
+  };
 
   const handleProcessAudio = async () => {
     try {
+      if (!recordingUri) {
+        setError("Please record an audio clip first.");
+        return;
+      }
+
       setIsProcessing(true);
       setError("");
 
@@ -48,13 +112,45 @@ export default function App() {
             Convert a voice note into a structured task list.
           </Text>
 
+          <View style={styles.row}>
+            {!recorderState.isRecording ? (
+              <Pressable style={styles.button} onPress={handleStartRecording}>
+                <Text style={styles.buttonText}>Start Recording</Text>
+              </Pressable> 
+            ) : (
+              <Pressable
+                style={[styles.button, styles.stopButton]}
+                onPress={handleStopRecording} 
+              >
+                <Text style={styles.buttonText}>Stop Recording</Text>
+              </Pressable>
+            )}
+          </View>
+
+          <Text style={styles.metaText}>
+            Recording: {recorderState.isRecording ? "Yes" : "No"}
+          </Text>
+
+          <Text style={styles.metaText}>
+            Duration: {Math.round((recorderState.durationMillis ?? 0) / 1000)}s
+          </Text>  
+
+          {recordingUri ? (
+            <Text style={styles.metaText}>Recorded audio saved successfully.</Text>
+          ) : (
+            <Text style={styles.metaText}>No recording captured yet.</Text>
+          )}
+
           <Pressable
-            style={[styles.button, isProcessing && styles.buttonDisabled]}
+            style={[
+              styles.button, 
+              (isProcessing || !recordingUri) && styles.buttonDisabled
+            ]}
             onPress={handleProcessAudio}
             disabled={isProcessing}
           >
             <Text style={styles.buttonText}>
-              {isProcessing ? "Processing..." : "Run mocked flow"}
+              {isProcessing ? "Processing..." : "Process recording"}
             </Text>
           </Pressable>
 
@@ -95,6 +191,9 @@ const styles = StyleSheet.create({
     maxWidth: 500,
     gap: 20,
   },
+  row: {
+    gap: 12,
+  },
   title: {
     fontSize: 28,
     fontWeight: "700",
@@ -112,6 +211,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
   },
+  stopButton: {
+    backgroundColor: "#8b0000",
+  },
   buttonDisabled: {
     opacity: 0.7,
   },
@@ -119,6 +221,11 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
+  },
+  metaText: {
+    fontSize: 14,
+    color: "#555",
+    textAlign: "center",
   },
   section: {
     gap: 8,
